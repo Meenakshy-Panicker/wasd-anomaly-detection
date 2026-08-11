@@ -1,109 +1,104 @@
 # WASD Data Acquisition Plan — Acer
 
-Status: **planning only — nothing downloaded**. See [`data_sources.md`](data_sources.md) for source citations and what is/isn't officially documented.
+Status: **planning only — nothing downloaded**. See [`data_sources.md`](data_sources.md) for initial source research and [`wasd_source_verification.md`](wasd_source_verification.md) for the verification pass (band list, annotation format, metadata fields) this plan is now built on.
 
-## Available storage (confirmed live, 2026-08-11)
+## Confirmed 19-band list (see `wasd_source_verification.md` §1 for evidence)
 
-| Location | Purpose | Free space |
-|---|---|---|
-| `D:\wasd-data\raw` | raw dataset | 198.52 GB free on `D:` (shared across all `D:\wasd-data\*` subfolders — see below) |
-| `D:\wasd-data\cache` | processed/cache (generated STFTs etc.) | same `D:` volume |
-| `D:\wasd-data\checkpoints` | model checkpoints | same `D:` volume |
-| `D:\wasd-data\runs` | experiment outputs | same `D:` volume |
-| `D:\wasd-data\tmp` | scratch | same `D:` volume |
+**LTE (12):** `27_LTE_1`, `31_LTE_1`, `36_LTE_1`, `36_LTE_2`, `38_LTE_1`, `38_LTE_2`, `38_LTE_3`, `42_LTE_1`, `42_LTE_2`, `47_LTE_1`, `47_LTE_3`, `47_LTE_4`
+**5G (7):** `51_5G_1`, `51_5G_2`, `51_5G_3`, `51_5G_4`, `51_5G_5`, `51_5G_6`, `51_5G_7`
 
-**Important**: `raw`, `cache`, `checkpoints`, `runs`, and `tmp` are all subfolders of the same `D:` partition, not separate disks — 198.52 GB is the *total* ceiling shared by the dataset **and** every cache/checkpoint/run this project will ever produce on this machine. A "Profile C target ≤150 GB" for raw data alone would leave under 50 GB for everything else, which is tight once STFT caches and checkpoints exist. This plan treats 150 GB as a soft ceiling and recommends staying meaningfully under it for raw data specifically (see Profile C).
+## Current research priority: Stage 1 only
 
-## The one hard number we have for raw IQ size
+Per direction: **Stage 1 = baseline + cross-band generalization using existing spectrograms, all 19 bands if possible.** Raw IQ is explicitly *not* recommended for Stage 1 unless something turns out to require it — none of the profiles below include IQ. (Earlier planning notes touched a small IQ sample for early Stage 2 prototyping; that's deferred, not part of this plan.)
 
-The only directly-observed file size is `36_LTE_1_part_1_of_10.zip` = **4.89 GB** on IEEE DataPort (band `36_LTE`, part 1 of 10 parts). We do not know if the other 9 parts of that band, or any part of the other 18 bands, are the same size — but if they are roughly comparable, **one band's full compressed raw IQ is on the order of ~49 GB**, and the full 19-band raw IQ set would be on the order of several hundred GB to ~1 TB. This is an extrapolation from a single data point, not a confirmed total — flagged accordingly everywhere it's used below.
-
-## The one hard number we have for spectrogram size (computed, not guessed)
-
-The loader notebook confirms spectrogram arrays are shape `(N, 400, 400)`, dtype `uint16`. That's an exact, computable size:
+## Available storage (confirmed live via `Get-PSDrive D`, 2026-08-11)
 
 ```
-400 x 400 pixels x 2 bytes (uint16) = 320,000 bytes/sample
-4,500 samples/band x 320,000 bytes = 1,440,000,000 bytes ≈ 1.44 GB/band (uncompressed .npy, Normal+Abnormal combined)
-19 bands x 1.44 GB/band = 27.36 GB for ALL 19 bands' full spectrogram data (uncompressed)
+Used:  42,210,168,832 bytes  (~39.3 GiB — miniconda/PyTorch env installed on D:'s neighbor C:, this D: usage is pre-existing personal files)
+Free:  213,161,074,688 bytes (~198.5 GiB / ~213.2 GB decimal)
 ```
 
-This computed 27.36 GB figure is small relative to our 198 GB budget — the constraint on Profiles A/B is less "does it fit" and more "can we actually download only part of it" (see the per-band-split spectrogram question flagged in `data_sources.md` — **unverified**, must be checked on IEEE DataPort before committing to a band-selective spectrogram download).
+**Safety margin applied**: we do not plan to use all 198.5 GiB free. Given `D:\wasd-data\{cache,checkpoints,runs,tmp}` will all draw from this same free space later, this plan keeps total Stage-1 spectrogram usage under ~30 GB — under 15% of current free space — leaving the overwhelming majority of the disk untouched for now.
 
-Label CSVs (`Spectrum_label.csv`, ~140,000 bounding-box rows across the whole dataset) are plain text and negligible in size relative to image/IQ data — expected to be low tens of MB at most for the *entire* dataset's labels, not a meaningful factor in any profile's budget.
+```
+available_space        ≈ 198.5 GiB (213.2 GB) free on D:
+estimated_dataset_size ≈ 27.36 GB  (all 19 bands, full spectrograms, computed — see below)
+estimated_remaining_space ≈ 198.5 GiB - 27.36 GB ≈ 171 GiB free after a full Stage-1 download
+```
 
-## Stage progression (data-efficiency priority, per research direction)
+## Spectrogram size — computed, not guessed
 
-1. **Stage 1 — existing spectrograms only.** Baseline + cross-band evaluation using the dataset's pre-computed `.npy` spectrograms. No IQ needed. Fully covered by Profiles A and B.
-2. **Stage 2 — selected raw IQ.** Regenerate STFTs at alternative resolutions from real IQ, to run the actual multi-resolution experiment. Needs a real (if small) IQ sample — first touched at Profile B (prototype scale), properly powered at Profile C (full-band scale).
-3. **Stage 3 — raw IQ + STFT fusion.** Explicitly **not committed to**. Profile C happens to leave 2 full bands of raw IQ available, which *could* support fusion experiments later without further downloads, but no fusion-specific caching/storage plan is being made now, per the research direction's own "possible later extension" framing.
+Loader notebook confirms spectrogram arrays are `(N, 400, 400)`, `uint16`:
 
-We avoid storing redundant copies by generating alternative-resolution STFTs from IQ **on demand into `D:\wasd-data\cache`**, not by re-downloading or duplicating the base dataset.
+```
+400 x 400 x 2 bytes = 320,000 bytes/sample
+4,500 samples/band x 320,000 bytes = 1.44 GB/band (uncompressed .npy)
+19 bands x 1.44 GB = 27.36 GB for all 19 bands combined (uncompressed)
+```
+
+## The unresolved question this plan depends on
+
+**Whether IEEE DataPort's spectrogram files are split per band, or only available as one monolithic archive, is still unconfirmed** (see `wasd_source_verification.md` §2 — blocked behind an IEEE DataPort login we couldn't get past). This materially changes what "downloading Profile A" looks like in practice:
+
+- **If band-selective spectrogram files exist**: Profile A/B download only the specific bands' `.npy` files needed — small, fast, exactly matches the GB targets below.
+- **If only a monolithic archive exists**: getting *any* spectrogram data means downloading the full ~27.36 GB combined file once, then subsetting bands locally into smaller working sets for dev/pilot use. The full 27.36 GB is still small relative to 198.5 GiB free, so this isn't a storage problem — it's a "profile A stops being a small download" problem worth knowing about before you start.
+
+**Recommendation: resolve this one open question (via your IEEE DataPort login, or reconnecting Claude in Chrome) before running any download**, since it determines whether Profile A is a ~4 GB targeted pull or a ~27 GB pull-then-subset.
 
 ## Profile A — Development (target ≤5 GB)
 
 | Field | Value |
 |---|---|
-| Bands | A small number of bands only (exact identities TBD — only `36_LTE` and `51_5G` are confirmed band names from observed example filenames; full 19-band list needs to be pulled from the actual DataPort listing before picking specific bands) |
-| LTE/5G coverage | At least one LTE band and one 5G band, for basic loader/format coverage of both technologies — not for any generalization claim |
-| Tone/Chirp/Pulse coverage | Whatever appears in the Abnormal set for the selected bands — not guaranteed to include all three types at usable counts; this profile is not meant to support anomaly-class-level conclusions |
-| ISR coverage | Whatever ISR values occur naturally in the selected bands' labels; not controlled or guaranteed representative |
-| Normal/abnormal data | Both included (both are needed even for loader/pipeline testing) |
-| Raw IQ vs spectrogram | **Spectrograms only.** Even a single IQ zip part (4.89 GB) would consume the entire budget; no IQ fits meaningfully at this scale. |
-| Number of samples | ~3 bands' worth ≈ 13,500 spectrograms (if 3 bands selected) |
-| Estimated storage | ~3 x 1.44 GB ≈ **4.3 GB** (computed), leaving headroom under the 5 GB target for labels |
-| Experiments supported | Dataset loader development, annotation/label parsing validation, spectrogram visualization, unit tests, sanity-checking the STFT parameters against provided ground truth |
-| Limitations | Too few bands/samples for any real detection or cross-band claim; purely an engineering/dev subset. No IQ means no STFT *regeneration* testing yet — only validation against the dataset's existing spectrograms. |
+| Bands | 3 of 19: recommend `36_LTE_1` (confirmed real band with a known IQ file for later cross-reference), `51_5G_1` (confirmed real band), and one more LTE band for technology-balanced dev coverage, e.g. `27_LTE_1` |
+| Representation | Spectrograms only (`.npy` + `Spectrum_label.csv`) — no IQ |
+| Samples | 3 x 4,500 = 13,500 spectrograms |
+| Estimated size | 3 x 1.44 GB ≈ **4.3 GB** *if band-selective download is confirmed available*; otherwise this profile requires the full 27.36 GB pull once, then a local subset step |
+| Experiments supported | Loader development, `Spectrum_label.csv` schema validation, spectrogram visualization, unit tests against the confirmed `(400,400) uint16` format |
+| Limitations | Not enough bands for any cross-band claim; dev/engineering subset only |
 
 ## Profile B — Pilot (target ≤20 GB)
 
-Two components, sized to fit under budget while still touching Stage 2:
+| Field | Value |
+|---|---|
+| Bands | 14 of 19 (all except 5, chosen to keep both LTE and 5G well represented) — exact 14 to be finalized once band-selective download is confirmed |
+| Representation | Spectrograms only — no IQ (per this task's instruction not to pull raw IQ for Stage 1 unless required) |
+| Samples | 14 x 4,500 = 63,000 spectrograms |
+| Estimated size | 14 x 1.44 GB ≈ **20.16 GB** (essentially at the target; trim to 13 bands ≈ 18.72 GB for headroom) |
+| Experiments supported | Preliminary baseline classifier; initial cross-band evaluation across 13-14 of 19 bands |
+| Limitations | Not all 19 bands — cross-band claims bounded to the included subset |
+
+## Profile C — All spectrograms (all 19 bands, if independently downloadable by band)
 
 | Field | Value |
 |---|---|
-| Bands (spectrograms) | 10 of the 19 bands (exact list TBD pending full band-name listing), chosen to cover a spread of frequencies for a genuine (if partial) cross-band pilot |
-| Bands (raw IQ) | 1 band, 1 part only (~4.89 GB, the one confirmed real file size) — pipeline-prototyping scale, not a statistically powered sample |
-| LTE/5G coverage | Mix of LTE and 5G bands among the 10 selected |
-| Tone/Chirp/Pulse coverage | All three types expected to appear across 10 bands' worth of Abnormal data, but exact per-class counts unknown until labels are inspected |
-| ISR coverage | Natural distribution within the 10 selected bands; not controlled |
-| Normal/abnormal data | Both included |
-| Raw IQ vs spectrogram | Both — spectrograms for the 10-band baseline/cross-band pilot, one partial IQ file to prototype the multi-resolution STFT regeneration code path |
-| Number of samples | 10 bands x 4,500 = 45,000 spectrograms; IQ sample count from the 1 partial file unknown (file duration undocumented) |
-| Estimated storage | 10 x 1.44 GB (spectrograms) = 14.4 GB + 4.89 GB (1 IQ part) ≈ **19.3 GB** (under the 20 GB target) |
-| Experiments supported | Preliminary baseline classifier training/eval; initial cross-band experiment across the 10 included bands (not all 19); a *pipeline* proof-of-concept for multi-resolution STFT regeneration on one partial IQ file — not a statistically meaningful multi-resolution result |
-| Limitations | Only 10/19 bands present — any cross-band claim is bounded to this subset, not the full dataset. The single partial IQ file is nowhere near enough for a real multi-resolution experiment; treat any numbers from it as pipeline validation only, not a reportable result. |
+| Bands | All 19 (full list above) |
+| Representation | Spectrograms only — no IQ |
+| Samples | 85,500 (full documented dataset spectrogram count) |
+| Estimated size | 27.36 GB (computed, confirmed array shape/dtype) |
+| Condition | This profile is exactly what Stage 1 wants ("all 19 bands if possible") and is trivially affordable on this machine (27.36 GB vs. 198.5 GiB free) **regardless** of whether band-selective download works — worst case, it's one ~27 GB download instead of nineteen small ones. So Profile C is realistic either way; the open question only affects *how* you get there, not *whether* you can. |
+| Experiments supported | Full, scientifically meaningful cross-band generalization baseline across all 19 bands — exactly Stage 1's stated goal |
+| Limitations | Spectrograms only; no raw IQ means no multi-resolution or fusion work yet (deferred to a later Stage 2 plan, not part of this document) |
 
-**Trade-off called out explicitly**: fitting under 20 GB means choosing between full 19-band spectrogram coverage (27.36 GB, ~7 GB over target) and adding any raw IQ at all. This plan chooses partial band coverage (10/19) specifically to leave room for a small IQ sample, because the research direction and this profile's stated purpose both call for starting Stage 2 work at pilot scale. If full band coverage matters more than early IQ access, the alternative is 19 bands of spectrograms only (~27.36 GB, modestly over target, zero IQ) — flagging this as a real choice for you to make, not deciding it silently.
+## Recommended first download
 
-## Profile C — Research (target ≤150 GB, soft ceiling — see storage note above)
+**Profile C is both the smallest meaningful complete download and the one that best matches the stated Stage 1 goal ("all 19 bands if possible").** Since the full spectrogram set is only ~27.36 GB either way (whether pulled as 19 small files or 1 large one), there's little reason to start smaller and re-download later — Profile A/B become mainly useful if band-selective download turns out to be available and you want to iterate on loader code against a couple of bands before pulling everything.
 
-| Field | Value |
-|---|---|
-| Bands (spectrograms) | All 19 bands, full Normal+Abnormal |
-| Bands (raw IQ) | 2 full bands (all ~10 parts each) — recommend one LTE band and one 5G band for technology diversity (e.g. `36_LTE` and `51_5G`, the two we have confirmed evidence of as real band identifiers — final pick pending full band list) |
-| LTE/5G coverage | All 19 bands for spectrogram-based work; 1 LTE + 1 5G band for IQ-based work |
-| Tone/Chirp/Pulse coverage | All types, full counts, across all 19 bands (spectrogram side) |
-| ISR coverage | Full natural ISR distribution across all 19 bands' labels |
-| Normal/abnormal data | Both, fully included |
-| Raw IQ vs spectrogram | Both — full spectrogram coverage for real cross-band generalization experiments; full IQ for 2 bands for genuine (properly powered) multi-resolution experiments |
-| Number of samples | 85,500 spectrograms (all bands) + full IQ captures for 2 bands (~9,000 spectrogram-equivalent samples' worth of source IQ, i.e. 4,500/band x 2) |
-| Estimated storage | Spectrograms: 27.36 GB (computed) + Raw IQ: ~49 GB/band (extrapolated from the one confirmed 4.89 GB x 10-part observation) x 2 bands ≈ 97.8 GB → **total ≈ 125 GB** |
-| Experiments supported | Scientifically meaningful cross-band generalization evaluation (all 19 bands available); genuine multi-resolution experiment on the 2 full-IQ bands with real statistical power (full 4,500-sample-per-band counts); groundwork for later IQ+STFT fusion on those same 2 bands, without further downloads, if that extension is pursued |
-| Limitations | Raw IQ — and therefore multi-resolution/fusion work — is limited to 2 of 19 bands; the other 17 bands are spectrogram-only. Full-dataset raw IQ (all 19 bands, extrapolated ~900 GB+) does **not** fit on this machine's 198 GB free space at all, regardless of profile — would require external storage or a different machine if ever needed. |
-
-**Storage headroom check**: ~125 GB of raw data leaves ~73 GB of the 198.52 GB free `D:` volume for `cache/` (regenerated STFTs at alternative resolutions), `checkpoints/`, `runs/`, and `tmp/` combined. This is intentionally conservative versus the nominal "≤150 GB" target — going all the way to 150 GB of raw data would leave under 50 GB for everything else this project produces, which is risky headroom on a single-disk machine already showing signs of RAM pressure (see `machine_audit_acer.md`).
+**Still do not download yet** — this is a recommendation for when you're ready, and it still depends on resolving the band-selective-spectrogram-download question first.
 
 ## Summary table
 
 | Profile | Approx GB | Purpose | Bands | IQ? | Spectrogram? | Experiments |
 |---|---|---|---|---|---|---|
-| A — Development | ~4.3 GB | Loader dev, label validation, viz, unit tests | ~3 of 19 | No | Yes | None scientific — engineering/dev only |
-| B — Pilot | ~19.3 GB | Preliminary baseline + cross-band + multi-res pipeline prototype | 10 of 19 (spectrograms), 1 partial band (IQ) | Yes (1 partial file, prototype-only) | Yes | Preliminary baseline, partial cross-band, IQ pipeline proof-of-concept |
-| C — Research | ~125 GB | Scientifically meaningful final experiments | 19 of 19 (spectrograms), 2 of 19 full (IQ) | Yes (2 full bands) | Yes (all 19) | Full cross-band generalization; genuine multi-resolution on 2 bands; fusion groundwork (not pursued yet) |
+| A — Development | ~4.3 GB (or ~27.36 GB if only monolithic download exists, then subset locally) | Loader dev, label validation, viz, unit tests | 3 of 19 | No | Yes | Engineering/dev only |
+| B — Pilot | ~18.7–20.2 GB | Preliminary baseline + partial cross-band | 13–14 of 19 | No | Yes | Preliminary baseline, partial cross-band |
+| C — All spectrograms | ~27.36 GB | Full Stage 1: baseline + cross-band generalization | 19 of 19 | No | Yes | Full cross-band generalization baseline |
+
+## Deferred (not part of this plan)
+
+- Raw IQ acquisition for Stage 2 (multi-resolution STFT regeneration) and any Stage 3 fusion work — intentionally out of scope per this task's explicit instruction to not recommend IQ for Stage 1 unless required. See the earlier (superseded) profile design in git history if useful context is needed later.
 
 ## What this plan deliberately does NOT do
 
-- Does not claim any subset is "statistically sufficient" without the reasoning shown above (sample counts, band coverage, and what's excluded are stated per profile).
-- Does not commit to the raw IQ + STFT fusion extension — Profile C happens to leave the raw material for it, nothing more.
-- Does not download anything. No files exist yet under `D:\wasd-data\raw` (confirmed empty at time of writing).
-- Does not invent a total dataset size — every GB figure above is either directly observed (the 4.89 GB IEEE DataPort listing) or computed from a documented, code-confirmed array shape/dtype (the 1.44 GB/band spectrogram figure), with extrapolations clearly labeled as such.
+- Does not claim any subset is "statistically sufficient" without stated reasoning (band count and coverage per profile, above).
+- Does not download anything — `D:\wasd-data\raw` confirmed empty.
+- Does not invent a total dataset size or per-band spectrogram file existence — the one open question (band-selective spectrogram download) is stated as unresolved, not guessed at.

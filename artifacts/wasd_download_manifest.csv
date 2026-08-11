@@ -1,0 +1,23 @@
+band,technology,representation,file_or_archive,download_required,estimated_size,annotation_available,verified
+27_LTE_1,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+31_LTE_1,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+36_LTE_1,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+36_LTE_1,LTE,raw_iq,36_LTE_1_part_1_of_10.zip (+ 9 more parts, unconfirmed sizes),no - Stage 1 does not need IQ,4.89 GB (part 1 of 10, confirmed on IEEE DataPort; other 9 parts unconfirmed),no (IQ has JSON calibration metadata only, not bbox labels),yes (part 1 size only)
+36_LTE_2,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+38_LTE_1,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+38_LTE_2,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+38_LTE_3,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+42_LTE_1,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+42_LTE_2,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+47_LTE_1,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+47_LTE_3,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+47_LTE_4,LTE,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+51_5G_1,5G,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+51_5G_1,5G,raw_iq,51_5G_1_part_1_of_10.zip (filename observed in demo script; size not confirmed),no - Stage 1 does not need IQ,unconfirmed (filename only),no,partial
+51_5G_2,5G,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+51_5G_3,5G,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+51_5G_4,5G,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+51_5G_5,5G,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+51_5G_6,5G,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+51_5G_7,5G,spectrogram,UNKNOWN - band-selective spectrogram file not confirmed to exist,not yet,~1.44 GB (computed, if band-selective),yes (Spectrum_label.csv, bundled),partial
+ALL_19_BANDS,LTE+5G,spectrogram,"npy data.zip (Abnormal_spectrogram.npy + Normal_spectrogram.npy), monolithic fallback if band-selective files do not exist",not yet,27.36 GB (computed: 85500 x 400x400 x 2 bytes),yes (Spectrum_label.csv, bundled),yes (array shape/dtype confirmed in code; monolithic-vs-split structure NOT confirmed)
