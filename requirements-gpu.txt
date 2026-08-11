@@ -1,0 +1,18 @@
+# Acer GPU compute node — exact pinned versions.
+# Python 3.11.15
+# Install torch/torchvision first from the PyTorch CUDA 11.8 index:
+#   pip install --index-url https://download.pytorch.org/whl/cu118 torch==2.7.1+cu118 torchvision==0.22.1+cu118
+# Then install the rest from PyPI:
+#   pip install -r requirements-gpu.txt
+
+torch==2.7.1+cu118
+torchvision==0.22.1+cu118
+numpy==2.4.4
+scipy==1.17.1
+pandas==3.0.5
+matplotlib==3.11.1
+scikit-learn==1.9.0
+PyYAML==6.0.3
+pytest==9.1.1
+tqdm==4.70.0
+psutil==7.2.2

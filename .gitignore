@@ -1,0 +1,73 @@
+# --- Environment / secrets ---
+.env
+*.env
+!.env.example
+*credentials*
+*secret*
+*.key
+*.pem
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Conda ---
+.conda/
+
+# --- Datasets / IQ / spectrograms / caches (never commit) ---
+*.iq
+*.sigmf-data
+*.sigmf-meta
+*.h5
+*.hdf5
+*.zarr/
+*.npy
+*.npz
+*.tfrecord
+data/
+raw/
+cache/
+*.parquet
+
+# --- Model checkpoints ---
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+checkpoints/
+
+# --- Experiment outputs / large logs ---
+runs/
+outputs/
+results/
+logs/
+*.log
+wandb/
+mlruns/
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- OS-specific ---
+Thumbs.db
+desktop.ini
+.DS_Store
+$RECYCLE.BIN/
+
+# --- Editor ---
+.vscode/
+.idea/
+*.swp

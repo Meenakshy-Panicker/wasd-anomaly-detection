@@ -1,0 +1,19 @@
+PyTorch: 2.7.1+cu118
+CUDA available: True
+CUDA runtime version: 11.8
+GPU count: 1
+GPU: NVIDIA GeForce RTX 2050
+VRAM GB: 4.00
+
+--- Tensor allocation test ---
+Allocated x: torch.Size([4096, 4096]), cuda:0, torch.float32
+Allocated y: torch.Size([4096, 4096]), cuda:0, torch.float32
+
+--- Matrix multiplication test ---
+z = x @ y -> shape torch.Size([4096, 4096]), device cuda:0
+Matmul + sync execution time: 11595.52 ms
+
+--- GPU synchronization test ---
+z.sum() = 328257.2188 (finite: True)
+
+GPU verification PASSED: tensors were allocated and computed on the GPU.

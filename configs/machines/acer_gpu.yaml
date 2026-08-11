@@ -1,0 +1,20 @@
+# Machine profile: Acer Aspire A515-57G — GPU compute node
+# Paths are read from environment variables (see .env.example) so this file
+# contains no user-specific absolute paths and is safe to commit.
+
+machine: acer_gpu
+role: compute
+device: cuda
+
+hardware:
+  cpu: "12th Gen Intel(R) Core(TM) i5-1240P"
+  cpu_cores: 12
+  cpu_threads: 16
+  ram_gb: 16
+  gpu: "NVIDIA GeForce RTX 2050"
+  vram_gb: 4
+
+data_root: ${WASD_DATA_ROOT}
+cache_root: ${WASD_CACHE_ROOT}
+checkpoint_root: ${WASD_CHECKPOINT_ROOT}
+results_root: ${WASD_RESULTS_ROOT}
