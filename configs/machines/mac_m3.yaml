@@ -1,0 +1,26 @@
+# Machine profile: Apple MacBook Air (M3) — development node
+# Paths are read from environment variables (see .env.example) so this file
+# contains no user-specific absolute paths and is safe to commit.
+
+machine: mac_m3
+role: development
+device: mps
+
+hardware:
+  cpu: "Apple M3"
+  gpu: "Apple M3 integrated GPU (10-core)"
+  gpu_backend: "Metal (PyTorch mps backend, not CUDA)"
+
+# No CUDA on this machine. `device: mps` is a hint for later code to select
+# torch's mps backend where available and fall back to cpu otherwise — no
+# such code exists yet as of this profile's creation.
+
+# The Mac is not the training machine. It defaults to small development /
+# smoke-test data only — see docs/machine_setup_mac.md for what does and
+# does not run here versus on the Acer GPU node (configs/machines/acer_gpu.yaml).
+default_dataset_scale: smoke_test
+
+data_root: ${WASD_DATA_ROOT}
+cache_root: ${WASD_CACHE_ROOT}
+checkpoint_root: ${WASD_CHECKPOINT_ROOT}
+results_root: ${WASD_RESULTS_ROOT}
